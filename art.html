@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cutouts</title>
+<link rel="icon" href="media/icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+  body { margin: 0; padding: 32px clamp(16px, 4vw, 56px); background: #c9ccc6; color: #3d2b22; font: 18px/1.5 'Libre Franklin', sans-serif; }
+  h1 { font: 44px/1.1 'Libre Caslon Text', serif; margin: 0 0 8px; }
+  p { max-width: 60ch; margin: 0 0 20px; }
+  select { font: inherit; padding: 6px 10px; border: 1.5px solid #3d2b22; border-radius: 4px; background: #fbf5e6; color: inherit; }
+  #drawer { display: flex; flex-wrap: wrap; gap: 28px; align-items: end; margin-top: 28px; }
+  figure { margin: 0; } figure canvas { display: block; height: 190px; max-width: 100%; object-fit: contain; filter: drop-shadow(2px 5px 5px rgba(50, 35, 25, .35)); }
+  figcaption { margin-top: 8px; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Cutouts</h1>
+<p>Every cutout a page can use. Put the name under a picture in a page's <b>pieces</b> list as <b>art</b>.</p>
+<label>Season <select id="season"></select></label>
+<div id="drawer"></div>
+<script type="module">
+import { ART } from './js/art/index.js';
+import { SEASONS } from './js/seasons.js';
+import { cut } from './js/paper.js';
+const q = new URLSearchParams(location.search), pick = document.querySelector('#season'), drawer = document.querySelector('#drawer');
+pick.append(...Object.keys(SEASONS).map((s) => new Option(s)));
+pick.value = q.get('season') || 'spring';
+const demo = { sign: { text: ['A sign', 'with a second line', 'and a third'] }, flag: { text: ['Flag', '2026'] }, stamp: { text: ['Stamp', 'small text'] }, tag: { text: 'A tag' }, ribbon: { text: 'A ribbon' }, pin: { text: 'A pin' }, letter: { text: ['Hello', 'a letter'] } };
+async function show() {
+  await Promise.all(['400 20px "Libre Caslon Text"', '500 20px "Libre Franklin"'].map((f) => document.fonts.load(f)));
+  drawer.replaceChildren();
+  const only = q.get('only')?.split(',');
+  for (const name of only || Object.keys(ART)) {
+    const f = document.createElement('figure'), { canvas } = await cut(name, { ...demo[name], flat: true }, pick.value, 1.6);
+    f.append(canvas, Object.assign(document.createElement('figcaption'), { textContent: name }));
+    drawer.append(f);
+  }
+  document.body.dataset.ready = '1';
+}
+pick.onchange = show;
+show();
+</script>
+</body>
+</html>

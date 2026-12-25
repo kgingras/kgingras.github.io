@@ -1,192 +1,56 @@
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!doctype html>
+<html lang="en">
 <head>
-    <title>Keith Gingras</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" 
-      type="image/png" 
-      href="Images/kg.png">
-    <link href="Styles/style.css" rel="stylesheet" />
-    <link href="Styles/terminal.css" rel="stylesheet" />
-    <link href='http://fonts.googleapis.com/css?family=Pacifico|Open+Sans:300,400,700' rel='stylesheet' type='text/css'>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keith Gingras, software engineer</title>
+<meta name="description" content="The work of software engineer Keith Gingras, as a pop-up book: augmented reality, CarSim, and autonomy at Applied Intuition.">
+<meta name="theme-color" content="#d9d8d1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Keith Gingras, software engineer">
+<meta property="og:description" content="Augmented reality, CarSim, and autonomy at Applied Intuition, in a pop-up book.">
+<meta property="og:url" content="https://kgingras.github.io/">
+<meta property="og:image" content="https://kgingras.github.io/media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.png">
+<link rel="preload" href="fonts/libre-caslon-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/book.css">
 </head>
 <body>
-    <div id="center">
-    	<div id="title">
-            <img src = "Images/frontpagelogo.png">
-    	</div>
-        <div id="lapOut">
-            <div id="lapIn">
-                <div id="lapScreen">
-                </div>
-            </div>
-        </div>
-        
-        <div id="linkHold">
-            <a href="http://kgingras.github.io/blog/about">
-            <div class="link">
-                ABOUT
-            </div>
-            </a>
-            <a href="http://kgingras.github.io/blog/project">
-            <div class="link">
-                PROJECTS
-            </div>
-            </a>
-            <a href="http://kgingras.github.io/blog">
-            <div class="link">
-                BLOG
-            </div>
-            </a>
-        </div>
-    </div>
+<canvas id="book" aria-hidden="true"></canvas>
+<div id="scroll" aria-hidden="true"></div>
 
-<form method="POST" action="http://formspree.io/kgingras@umich.edu" name="mail" id="f">
-  <input type="email" name="_replyto"></input>
-  <textarea name="body"></textarea>
-  <input type="submit" value="Send"></input>
-</form>
+<header>
+  <a class="name" href="#cover">Keith Gingras</a>
+  <nav aria-label="Site">
+    <button id="sound" type="button" aria-pressed="false">Sound off</button>
+    <a href="read.html">Quick read</a>
+  </nav>
+</header>
+
+<nav id="ribbons" aria-label="Chapters"></nav>
+
+<main id="caption" aria-live="polite">
+  <p class="when"></p>
+  <p class="story"></p>
+  <div class="peeks"></div>
+</main>
+
+<button id="prev" class="turn" type="button" aria-label="Previous page"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 7 12 20l13 13"/></svg></button>
+<button id="next" class="turn" type="button" aria-label="Next page"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m15 7 13 13-13 13"/></svg></button>
+
+<aside id="card" role="dialog" aria-modal="false" aria-labelledby="card-title" hidden></aside>
+
+<div id="loading" role="status"><p>Loading</p></div>
+
+<noscript>
+  <div class="plain">
+    <h1>Keith Gingras</h1>
+    <p>Senior Software Engineer at Applied Intuition, Michigan. This page is a pop-up book and needs JavaScript.</p>
+    <p><a href="mailto:kgingras2@gmail.com">kgingras2@gmail.com</a>, <a href="https://www.linkedin.com/in/keith-gingras-6294885a/">LinkedIn</a>, <a href="https://github.com/kgingras">GitHub</a></p>
+  </div>
+</noscript>
+<script type="module" src="js/main.js"></script>
 </body>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
-<script src="terminal.js"></script>
-<script>
-
-function validateEmail(x) {
-    var atpos = x.indexOf("@");
-    var dotpos = x.lastIndexOf(".");
-    if (atpos< 1 || dotpos<atpos+2 || dotpos+2>=x.length) {
-        return false;
-    }
-    return true;
-}
-
-$("#f").on("submit", function(e) {
-    e.preventDefault();
-});
-
-var about = {
-    me: {
-        name:"Keith Gingras",
-        from:"Traverse City, MI",
-        edu: {
-            where: "University of Michigan",
-            what:"Computer Science"
-        },
-        loves: [
-        "Development",
-        "Design",
-        "Games"
-        ]
-    }
-};
-
-var contact = {
-    Email: 'kgingras@umich.edu',
-    Phone: '231-590-4408'
-};
-
-var hello = {
-    hi: 'Welcome to my Website'
-};
-
-var projects = {
-    CellPM: {
-            desc:'Tool for predicting cell penetrating molecules',
-            link:'http://cellpm.org',
-            tech:'HTML, CSS',
-        },
-     'Membranome analysis':{
-            desc:'Analysis of >6000 proteins',
-            cont:'and compare results to other prediction tools',
-            tech:'C++',
-    },
-    'Pixel Prototype':{
-        desc: 'Destroy blocks and consume pixels to survive',
-        tech: 'Unity 3d, C#',
-    },
-}
-
-var pokemon = {
-    Pokemon: {
-            desc:'Pokemon Red remake with updated images',
-            reqs:'Requires Unity plugin and Firefox',
-            link:'http://kgingras.github.io/Pokemon/PokemonFinalWebBuild/PokemonFinal',
-            tech:'Unity 3d, C#',
-        },
-}
-
-var pixel = {
-    PixelSurvivor: {
-            desc:'Survival game where destruction is key',
-            reqs:'Requires Unity plugin, Firefox, and a controller',
-            link:'http://kgingras.github.io/PixelSurvivor/PixelSurvivor',
-            tech:'Unity 3d, C#',
-        },
-}
-
-jQuery(function($, undefined) {
-    $('#lapScreen').terminal(function(command, term) {
-
-        if (command !== '') {
-            if(command == 'help') {
-                term.echo(
-                    "   about          --about me\n" +
-                    "   resume         --my experience\n" +
-                    "   contact        --send me an email\n" +
-                    "   projects       --projects I've worked on\n" +
-                    "   blog           --check out my blog\n" +
-                    "   Pokemon        --my pokemon game\n" +
-                    "   Pixel          --Survival Prototype\n" +
-                    "   <js>           --this is a js console");
-            } 
-            else if( command == 'contact' ) {
-                term.echo(JSON.stringify(contact, null, "\t"));
-            } else if(command == 'resume') {
-                term.push(function(command) {
-                    if (command.match(/y|yes/i)) {
-                        term.echo('HOORAY');
-                        window.location.href = "resume.pdf";
-                        term.pop();
-                    } else if (command.match(/n|no/i)) {
-                        term.echo('k');
-                        term.pop();
-                    }
-                }, {
-                    prompt: 'download? '
-                });
-
-            } else if(command == 'projects') {
-                term.echo(JSON.stringify(projects, null, "\t"));
-            } else if(command == 'about') {
-                term.echo(JSON.stringify(about, null, "\t"));
-            } else if(command == 'blog') {
-                window.location.href = "blog";
-            }else if(command == 'hello' || command == 'hi') {
-                term.echo(JSON.stringify(hello, null, "\t"));
-            }else if(command == 'Pokemon' || command == 'pokemon') {
-                term.echo(JSON.stringify(pokemon, null, "\t"));
-            }else if(command == 'Pixel' || command == 'pixel') {
-                term.echo(JSON.stringify(pixel, null, "\t"));
-            }
-            else {
-                try {
-                    var result = window.eval(command);
-                    if (result !== undefined) {
-                        term.echo(new String(result));
-                    }
-                } catch(e) {
-                    term.error(new String(e));
-                    term.error("Try help");
-                }
-            }
-        } else {
-           term.echo('');
-        }
-    }, {
-        greetings: '',
-        name: 'js_demo',
-        prompt: '> '});
-});
-
-
-</script>
+</html>
